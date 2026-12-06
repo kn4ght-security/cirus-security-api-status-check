@@ -1,0 +1,25 @@
+CIRUS SECURITY API
+
+Base URL:
+https://cirus-security.cirus.workers.dev
+
+Health:
+GET https://cirus-security.cirus.workers.dev/health
+
+Obfuscate:
+POST https://cirus-security.cirus.workers.dev/obfuscate
+JSON body: { "script": "print(\"Hello\")" }
+Optional custom ID: ?Id=YOUR_ID
+
+Fetch stored script:
+GET https://cirus-security.cirus.workers.dev/script/YOUR_ID
+
+Edit (owner only):
+PUT https://cirus-security.cirus.workers.dev/edit?Id=YOUR_ID
+Header: X-Cirus-Admin: YOUR_PRIVATE_EDIT_SECRET
+JSON body: { "script": "..." }
+
+
+Status monitor:
+The website checks GET /health on page load and every 30 seconds.
+If it reports "Health endpoint not found", deploy the latest src/worker.js.
