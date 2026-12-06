@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cirus Security Lua and Luau obfuscator">
+  <title>Cirus Security — Obfuscator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">C</span><span>CIRUS <b>SECURITY</b></span></a>
+    <a class="top-link" href="#api">Developer API <span>↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> LUA / LUAU PROTECTION ENGINE</div>
+      <h1>Protect your code.<br><span>Keep control.</span></h1>
+      <p>Transform your Lua and Luau scripts with the Cirus Security obfuscation engine.</p>
+    </section>
+
+    <section class="panel obfuscator" aria-label="Obfuscator">
+      <div class="panel-heading">
+        <div><div class="eyebrow">SCRIPT WORKSPACE</div><h2>Obfuscator</h2></div>
+        <div class="engine-status" id="apiStatus" data-state="checking" role="status" aria-live="polite">
+          <i></i><span id="apiStatusText">Checking API…</span>
+          <small id="apiLastChecked">Not checked yet</small>
+        </div>
+      </div>
+
+      <label class="field-label" for="scriptBox">Your Lua / Luau script</label>
+      <textarea id="scriptBox" spellcheck="false" placeholder='-- Paste your script here...&#10;print("Hello from Cirus Security")'></textarea>
+      <div class="editor-meta"><span id="charCount">0 characters</span><span>Maximum input: 20 MB</span></div>
+
+      <label class="upload" for="fileInput"><span class="upload-icon">↑</span><span><b>Choose a .lua file</b><small>Or paste your code into the editor above</small></span><input id="fileInput" type="file" accept=".lua,.luau,.txt,text/plain"></label>
+
+      <div class="option-row">
+        <div><b>Custom Script ID</b><small>Optional · 1–13 letters, numbers, _ or -</small></div>
+        <label class="switch" aria-label="Enable custom script ID"><input id="customToggle" type="checkbox"><span></span></label>
+      </div>
+      <div id="customIdWrap" class="custom-id" hidden><input id="customId" type="text" maxlength="13" autocomplete="off" placeholder="Enter a unique script ID"><small>Leave disabled to generate an ID automatically.</small></div>
+
+      <button id="obfuscateBtn" class="primary-button" type="button"><span>Obfuscate Script</span><span>→</span></button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section id="resultPanel" class="result-panel" hidden>
+        <div class="result-heading"><div><div class="eyebrow">GENERATED LOADER</div><h3>Your script is ready</h3></div><span class="success-tag">SUCCESS</span></div>
+        <textarea id="resultBox" readonly spellcheck="false" aria-label="Generated loader"></textarea>
+        <div class="result-actions"><button id="copyBtn" class="secondary-button" type="button">Copy loader</button><button id="downloadBtn" class="secondary-button" type="button">Download .lua</button></div>
+      </section>
+      <div class="panel-foot">Cirus Security Engine <span>•</span> Keep a backup of your original source.</div>
+      <div class="api-status-details">
+        <span>Live API monitor · refreshes every 30 seconds</span>
+        <a href="https://cirus-security.cirus.workers.dev/health" target="_blank" rel="noopener">Open health endpoint ↗</a>
+      </div>
+    </section>
+
+    <section id="api" class="api-section">
+      <div class="section-heading"><div class="eyebrow">FOR DEVELOPERS</div><h2>Developer API</h2><p>Connect your own tools to the Cirus Security Worker.</p></div>
+      <article class="api-card">
+        <div class="api-title"><span class="method post">POST</span><code>/obfuscate</code></div>
+        <p>Obfuscates the supplied script, stores the output, and returns a loader as plain text.</p>
+        <h3>Request body</h3>
+        <pre><code>{
+  "script": "print('Hello, Luau!')",
+  "options": {
+    "enableAntiTamper": true,
+    "enableAntiHook": true,
+    "enableAntiDump": true
+  }
+}</code></pre>
+        <p class="api-note">Optional query parameter: <code>?Id=YOUR_CUSTOM_ID</code>. If omitted, the API creates an ID.</p>
+      </article>
+      <article class="api-card">
+        <div class="api-title"><span class="method get">GET</span><code>/script/:id</code></div>
+        <p>Returns the stored obfuscated Luau source for the given Script ID. This is the URL used by the generated loader.</p>
+      </article>
+      <article class="api-card">
+        <div class="api-title"><span class="method put">PUT</span><code>/edit?Id=SCRIPT_ID</code></div>
+        <p>Replaces an existing script. This endpoint is owner-only and requires the <code>X-Cirus-Admin</code> header.</p>
+        <pre><code>Headers:
+  Content-Type: application/json
+  X-Cirus-Admin: YOUR_PRIVATE_EDIT_SECRET
+
+Body:
+  { "script": "print('Updated')" }</code></pre>
+        <p class="api-note">Configure the secret on Cloudflare with <code>npx wrangler secret put EDIT_SECRET</code>. Never place it in this public webpage.</p>
+      </article>
+      <article class="api-card compact-card">
+        <div class="api-title"><span class="method get">GET</span><code>/health</code></div>
+        <p>Returns the Worker service status.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Cirus Security</span><span>Lua / Luau Script Protection</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
